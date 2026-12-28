@@ -204,3 +204,18 @@ async function statement(p,a,b){const all=ents(p.id);let r=(p.open||0)+all.filte
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(!crypto.subtle)M.textContent='برنامه باید از آدرس https باز شود.';else lock().catch(()=>{M.textContent='حافظه‌ی مرورگر در دسترس نیست. حالت خصوصی Safari را ببند.'});
 </script></body></html>
+<script>
+const KN={cur:'جاری (دسته‌چک دارد)',nor:'معمولی (بدون دسته‌چک)',cash:'صندوق نقدی'};
+const kd=a=>a.kind||(a.name==='صندوق نقدی'?'cash':'nor');
+const pend=a=>live(S.tx).filter(t=>t.type==='cout'&&t.status==='wait'&&t.acc===a.id).reduce((s,t)=>s+t.amt,0);
+const form0=form,new0=X.new,acct0=V.acct;
+form=function(title,F,v,ok){if(title===TL.cout)F.forEach(f=>{if(f.k==='acc'){f.l='از کدام حساب جاری؟';f.o=f.o.filter(o=>kd(AC(o[0]))==='cur'||o[0]===v.acc)}});form0(title,F,v,ok)};
+X.new=(t,b)=>{if(t==='cout'&&!live(S.accts).some(a=>kd(a)==='cur'))return alert('اول از بخش بانک‌ها یک حساب جاری بساز');new0(t,b)};
+acctForm=function(a){form0(a?'ویرایش حساب':'حساب جدید',[{k:'name',l:'اسم بانک یا صندوق',req:1},{k:'kind',l:'نوع حساب',t:'sel',o:Object.entries(KN),req:1},{k:'open',l:'موجودی اول (تومان)',t:'money'}],a?{...a,kind:kd(a)}:{},(o,er)=>{
+ if(a&&o.kind!=='cur'&&pend(a))return er('kind','این حساب چک در انتظار دارد و باید جاری بماند');
+ if(a)Object.assign(a,o);else S.accts.push({id:crypto.randomUUID(),...o});save();draw()})};
+V.bank=()=>{M.innerHTML='<h2>بانک‌ها و صندوق</h2>'+Object.keys(KN).map(k=>{const l=live(S.accts).filter(a=>kd(a)===k);if(!l.length)return'';
+ return `<h2>${KN[k]}</h2><div class="c">${l.map(a=>{const p=pend(a);return row('acct',a.id,h(a.name)+(p?`<small>چک در انتظار: ${mon(p)}</small><small>مانده بعد از چک‌ها: ${sm(ab(a)-p)}</small>`:''),sm(ab(a)))}).join('')}<div class="r"><b>جمع</b><b>${sm(l.reduce((s,a)=>s+ab(a),0))}</b></div></div>`}).join('')+
+ '<div class="x"><button data-a="newAcct">حساب جدید</button><button data-a="new" data-id="xfer">انتقال بین حساب‌ها</button></div>'};
+V.acct=id=>{acct0(id);const a=AC(id),p=pend(a);M.querySelector('.c').insertAdjacentHTML('beforeend',`<div class="r"><small>نوع حساب</small><span>${KN[kd(a)]}</span></div>`+(p?`<div class="r"><small>چک‌های در انتظار</small><span>${mon(p)}</span></div><div class="r"><small>مانده بعد از چک‌ها</small><span>${sm(ab(a)-p)}</span></div>`:''))};
+</script>
